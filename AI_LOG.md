@@ -68,4 +68,16 @@ No entries are invented.
 - **Mistakes / issues found:** None.
 - **Verification & notes:**
   - `pytest`: 29/29 passed, including Streamlit `AppTest` rendering all four pages (`Today`, `Backtest`, `Trades`, `Factors`) with zero exceptions and confirming `test` is locked out when `equity_test.csv` is absent.
-- **User changes / rejections:** *(Pending user review of Task 6.)*
+- **User changes / rejections:** Kept all `config.yaml` settings unchanged; authorized initializing git, tagging `frozen`, and running Task 7 (`--final`) once.
+
+---
+
+## Task 7 — Final Test
+- **AI generated:** Created `.gitignore` (committing `data/*.csv` while ignoring caches and large regenerable `reports/*.html` bundles), initialized git, committed frozen state (`57137a3`), created tag `frozen`, and executed `python3 run.py --final` **once**. Did not modify any parameter afterwards.
+- **Mistakes / issues found:** No code bugs. Post-run read-only quality check on the newly unlocked `2025–2026` data revealed `volume == 0` on `2025-03-18` (9 stocks; not `ITC.NS`) and `2026-01-15` (all 10 stocks) in the raw `yfinance` feed (0 duplicates, 0 NaNs, 0 `high < low`, 0 missing peer days, 0 `>20%` moves). Existing zero-volume guard in `src/factors/volume.py` handled these safely; data and frozen run were left untouched.
+- **Verification & honest final results:**
+  - `train` (`2018-01-01` to `2022-12-30`): `+8.54%` (Sharpe `0.29`, Max DD `-10.32%`, 63 trades, Win Rate `41.27%`, PF `1.31`, costs `Rs 52,710.26`, halted `2019-09-19`) vs benchmark `+125.08%` (`-33.81%` DD).
+  - `validation` (`2023-01-02` to `2024-12-31`): `+6.44%` (Sharpe `0.35`, Max DD `-11.16%`, 76 trades, Win Rate `38.16%`, PF `1.21`, costs `Rs 63,425.69`, halted `2024-11-04`) vs benchmark `+37.71%` (`-9.16%` DD).
+  - `test` (`2025-01-01` to `2026-12-24`): `-2.72%` (Sharpe `-0.16`, Max DD `-10.35%`, 41 trades, Win Rate `29.27%`, PF `0.85`, costs `Rs 31,929.38`, halted `2026-09-08`) vs benchmark `+0.47%` (`-19.50%` DD).
+  - Note: Test costs (`Rs 31,929.38`, `3.19%` of capital) exceeded the entire net loss (`-2.72%`), and the drawdown halt cut max DD nearly in half vs benchmark (`-10.35%` vs `-19.50%`).
+- **User changes / rejections:** *(Pending user review of Task 7.)*

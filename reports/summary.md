@@ -1,6 +1,6 @@
 # Evaluation Summary — Historical Simulation
 
-**Scope:** DEV RUN (train and validation only — 2025+ test period locked)
+**Scope:** FINAL RUN (train, validation, and locked test)
 
 ## Headline Metrics vs Equal-Weight Benchmark
 
@@ -10,11 +10,14 @@
 | train_benchmark | 2018-01-01 to 2022-12-30 | 125.08% | 17.64% | 0.99 | -33.81% | 0 | 0.00% | 0.00 | 99.78% | Rs 6,497.88 | 28/60 | No |
 | validation | 2023-01-02 to 2024-12-31 | 6.44% | 3.18% | 0.35 | -11.16% | 76 | 38.16% | 1.21 | 67.15% | Rs 63,425.69 | 8/24 | Yes (2024-11-04) |
 | validation_benchmark | 2023-01-02 to 2024-12-31 | 37.71% | 17.39% | 1.40 | -9.16% | 0 | 0.00% | 0.00 | 99.16% | Rs 4,725.50 | 9/24 | No |
+| test | 2025-01-01 to 2026-12-24 | -2.72% | -1.39% | -0.16 | -10.35% | 41 | 29.27% | 0.85 | 44.04% | Rs 31,929.38 | 4/24 | Yes (2026-09-08) |
+| test_benchmark | 2025-01-01 to 2026-12-24 | 0.47% | 0.24% | 0.08 | -19.50% | 0 | 0.00% | 0.00 | 99.01% | Rs 3,978.07 | 9/24 | No |
 
 ## Largest Single-Trade Loss vs 1% Limit
 
 - **train**: Rs -12,721.89 (ICICIBANK.NS, 2019-08-23, GAP_STOP) — -1.27% of starting capital (1.13× the 1% planned trade risk).
 - **validation**: Rs -13,038.27 (INFY.NS, 2024-11-04, SIGNAL) — -1.30% of starting capital (1.19× the 1% planned trade risk).
+- **test**: Rs -11,661.62 (INFY.NS, 2026-02-04, GAP_STOP) — -1.17% of starting capital (1.13× the 1% planned trade risk).
 
 ## Profit by Calendar Year
 
@@ -32,6 +35,12 @@
 |---:|---:|---:|---:|---:|
 | 2023 | Rs 1,000,000.00 | Rs 1,092,465.02 | Rs 92,465.02 | 9.25% |
 | 2024 | Rs 1,092,465.02 | Rs 1,064,424.66 | Rs -28,040.36 | -2.57% |
+
+### Test
+| Year | Start Equity | End Equity | P&L | Return |
+|---:|---:|---:|---:|---:|
+| 2025 | Rs 1,000,000.00 | Rs 1,071,488.33 | Rs 71,488.33 | 7.15% |
+| 2026 | Rs 1,071,488.33 | Rs 972,788.07 | Rs -98,700.26 | -9.21% |
 
 ## Factor Ablation (Leave-One-Out)
 
