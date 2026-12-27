@@ -35,10 +35,15 @@ python run.py
 # 4. Run post-test diagnostic (train & validation only, drawdown halt disabled)
 python -m src.report.diagnostic
 
-# 5. Launch the read-only 4-page Streamlit dashboard
+# 5. Launch the read-only 4-page Streamlit dashboard (fallback UI)
 streamlit run app.py
 
-# 6. Query one stock's decision & plain-English reason for any allowed date
+# 6. Export JSON for the React research terminal (`web/`) and run it offline
+python -m src.report.export_web
+cd web && npm install && npm run dev    # dev server (http://localhost:5173)
+cd web && npm run build                 # typecheck + production build
+
+# 7. Query one stock's decision & plain-English reason for any allowed date
 python -c "from src.engine.decision import query_decision; print(query_decision('TCS.NS', '2024-12-31').reason)"
 
 # (Optional) Re-download cached CSVs from yfinance (needs internet; CSVs are already committed in data/)
