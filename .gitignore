@@ -8,3 +8,5 @@ reports/*.html
 web/node_modules/
 web/dist/
 *.tsbuildinfo
+demo/*.webm
+demo/*.mp4
