@@ -102,3 +102,10 @@ No entries are invented.
   - Workspace `python3 -m pytest -v`: `31 passed in 2.04s`.
   - Clean-folder `/tmp/trading_clean_check`: `30 passed, 1 skipped` before `run.py`, `31 passed` after `run.py`, and exact `cmp` match on `ablation_{train,validation}.csv`, `sensitivity_{train,validation}.csv`, and `equity_{train,validation}.csv`.
 - **User changes / rejections:** *(Pending user review of diff and Task 8 submission.)*
+
+---
+
+## Post-Submission Cleanup — Remove Streamlit
+- **AI generated:** Deleted `app.py` and `tests/test_app_smoke.py`; removed `streamlit==1.50.0` from `requirements.txt` (kept `plotly==7.3.0` for `src/report/writer.py`). Updated `README.md` (Node.js 20+ prerequisite and exact 4-step setup: Python requirements, JSON export, `npm install`, `npm run dev`), `ONE_PAGE.md`, `DEMO_SCRIPT.md`, and `PROJECT_GUIDE.md` (test count updated from 33 to 30). Added a one-line note in `ROADMAP.md` and `UI_PROMPT.md` that Streamlit was later replaced by React.
+- **Mistakes / issues found:** Fresh-clone test caught that bare `.venv/bin/pytest -v` (as originally written in `README.md` and `DEMO_SCRIPT.md`) failed collection with `ModuleNotFoundError: No module named 'src'` because pytest's console script does not add `.` to `sys.path`. Updated both docs to `python -m pytest -v` and re-verified.
+- **User changes / rejections:** Requested removing Streamlit so React in `web/` is the sole UI, keeping `plotly` and leaving strategy code, config values, official results, and the `frozen` tag untouched.

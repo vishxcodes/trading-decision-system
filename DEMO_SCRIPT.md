@@ -1,6 +1,6 @@
 # 3-Minute Demo Script — 5-Factor Trading Decision System
 
-**Prep:** Start the React terminal (`cd web && npm run dev`, open `http://localhost:5173/`) and keep `config.yaml` and `reports/BACKTEST.md` open in your editor. *(Streamlit fallback: `streamlit run app.py`.)*
+**Prep:** Start the React terminal (`cd web && npm run dev`, open `http://localhost:5173/`) and keep `config.yaml` and `reports/BACKTEST.md` open in your editor.
 
 ---
 
@@ -25,5 +25,5 @@
 - **Say:** "Because Train's permanent halt froze `2020–2022`, we added a separate post-test diagnostic with the halt disabled on Train and Validation only. Together they show Trend and Momentum helped in all views, Volume helped once the halt was off, Volatility protected Train, and our custom Session factor did not improve Validation in either view and was slightly negative in Train halt-off."
 
 ## 2:40 – 3:00 | Verification & Limits (`Risk & Method` + terminal)
-- **Show:** Briefly glance at `Risk & Method`, then run `pytest -v` (`33 passed`) and `git log --oneline --decorate -n 3`.
-- **Say:** "We have 33 passing tests covering the test-period lock, strict no-look-ahead truncation, exporter lock, sizing, stops, costs, and UI smoke checks. The React app works fully offline with local fonts and exported JSON, Streamlit remains as a fallback, and all limits and AI mistakes are documented honestly in `ONE_PAGE.md` and `AI_LOG.md`."
+- **Show:** Briefly glance at `Risk & Method`, then run `python -m pytest -v` (`30 passed`) and `git log --oneline --decorate -n 3`.
+- **Say:** "We have 30 passing tests covering the test-period lock, strict no-look-ahead truncation, exporter lock, engine, sizing, stops, costs, and metrics. The React app works fully offline with local fonts and exported JSON, and all limits and AI mistakes are documented honestly in `ONE_PAGE.md` and `AI_LOG.md`."

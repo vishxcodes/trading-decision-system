@@ -3,7 +3,7 @@
 ## Before you start
 - Commit and push the current work, then create a branch `ui`.
 - Do not change strategy logic, parameters, official results or the `frozen` tag.
-- Keep `app.py` (Streamlit) working as the fallback.
+- Keep `app.py` (Streamlit) working as the fallback. *(Streamlit was later removed and replaced by React in `web/`.)*
 
 ## Architecture
 - Python stays the only place where anything is calculated.

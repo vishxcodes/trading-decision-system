@@ -200,7 +200,7 @@ Done when: tests cover position size, gap stop, costs, non-negative cash, monthl
 **Task 5: Evaluation.** Section 9, train and validation only. `python run.py` writes CSVs, charts and a markdown summary to `reports/`.
 Done when: the report says which factors helped, with numbers.
 
-**Task 6: Dashboard.** Streamlit, no trading logic of its own. Pages: Today (scores, decision, reason), Backtest (equity vs benchmark, drawdown, monthly returns, metrics), Trades (filterable), Factors (ablation, sensitivity). Label the data period and "historical simulation". Show nothing after 2024-12-31 until the final run exists.
+**Task 6: Dashboard.** Streamlit, no trading logic of its own. Pages: Today (scores, decision, reason), Backtest (equity vs benchmark, drawdown, monthly returns, metrics), Trades (filterable), Factors (ablation, sensitivity). Label the data period and "historical simulation". Show nothing after 2024-12-31 until the final run exists. *(Streamlit was later replaced by the React UI in `web/`.)*
 Done when: it runs from a fresh clone.
 
 **Task 7: Final test.** The owner approves settings and commits with tag `frozen`. Run `python run.py --final` once. Report train, validation and test side by side. No parameter changes afterwards. If a real bug is found, fix it, rerun and disclose it.

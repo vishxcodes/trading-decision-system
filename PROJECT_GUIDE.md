@@ -28,7 +28,7 @@ This document explains everything built in this repository from start to finish:
 2. **Test-period lock:** Loader rejects rows `>= 2025-01-01` unless `final=True`. Dashboard hides everything after `2024-12-31` unless `reports/equity_test.csv` exists.
 3. **Config-driven:** Every ticker, date split, window, threshold, weight, capital limit, stop multiple, and cost lives in `config.yaml` — no magic numbers in code.
 4. **Simple, typed Python:** Small, readable functions with type hints and no heavy backtesting framework so every line can be explained and edited in a 15-minute live call.
-5. **Tests with every module:** 29 automated tests covering data, test lock, factors, no-look-ahead truncation, decision engine, risk/backtest rules, reporting, and Streamlit rendering.
+5. **Tests with every module:** 30 automated tests covering data, test lock, factors, no-look-ahead truncation, decision engine, risk/backtest rules, reporting, and web JSON export locking.
 6. **Honest reporting:** Weak results, data quirks, and AI mistakes are documented plainly without tuning or cherry-picking.
 
 ---
@@ -44,9 +44,9 @@ This document explains everything built in this repository from start to finish:
 | **numpy** | `2.5.5` | Vectorized math (`sign`, `log`, `where`, NaN-safe ops) |
 | **yfinance** | `1.9.0` | Downloading split/dividend-adjusted daily NSE `.NS` OHLCV data |
 | **PyYAML** | `6.0.3` | Loading all settings from `config.yaml` |
-| **Streamlit** | `1.50.0` | Read-only 4-page interactive dashboard (`app.py`) |
-| **Plotly** | `7.3.0` | Interactive equity, drawdown, monthly bar, ablation, and sensitivity charts |
-| **pytest** | `9.1.1` | Unit, integration, no-look-ahead, test-lock, and Streamlit `AppTest` smoke tests |
+| **React / Vite / TS** | `web/` (Node.js 20+) | Offline 6-page research terminal (`Overview`, `Signals`, `Stock detail`, `Trades`, `Factors`, `Risk & Method`) |
+| **Plotly** | `7.3.0` | Interactive equity, drawdown, monthly bar, ablation, and sensitivity HTML reports |
+| **pytest** | `9.1.1` | Unit, integration, no-look-ahead, test-lock, and web exporter lock tests |
 | **Git & GitHub** | standard | Version control, immutable `frozen` tag (`57137a3`), remote hosting |
 
 ---
@@ -59,7 +59,7 @@ This document explains everything built in this repository from start to finish:
 4. **Task 3 — Decision Engine:** Built `src/engine/decision.py` combining weighted scores into `BUY` / `SELL` / `HOLD` / `STAY OUT` with plain-English explanations and `query_decision(ticker, date)` respecting the test lock (`18/18` tests passing).
 5. **Task 4 — Risk & Backtester:** Built `src/risk/rules.py` and the daily event-by-event simulator in `src/backtest/runner.py`. Verified position sizing, gap stops, entry-day stops, costs, non-negative cash, monthly target latch, and drawdown halt via tests (`24/24` passing) and manually checked 3 real Train trades against cached CSV OHLC values.
 6. **Task 5 — Evaluation & Reporting:** Built `metrics.py`, `benchmark.py`, `analysis.py` (leave-one-out ablation + `3×3` sensitivity grid), and `writer.py` (CSVs, labeled Plotly HTML charts, `reports/summary.md`). Wired `run.py` and ran Train + Validation only (`27/27` tests passing).
-7. **Task 6 — Streamlit Dashboard:** Built read-only `app.py` with 4 pages (`Today`, `Backtest`, `Trades`, `Factors`), historical-simulation period labels, and `equity_test.csv`-gated lock enforcement. Verified all 4 pages in-process via Streamlit `AppTest` (`29/29` tests passing).
+7. **Task 6 — Dashboard (later replaced by React UI):** Originally built a read-only 4-page prototype dashboard; later removed and replaced by the offline 6-page React research terminal in `web/` fed by `src/report/export_web.py`.
 8. **Task 7 — Git Freeze & One-Time Final Test:** Added `.gitignore`, initialized git, committed `57137a3`, tagged `frozen`, kept **all `config.yaml` parameters unchanged**, ran `python3 run.py --final` **once**, recorded Train/Validation/Test side by side, and ran a read-only post-run quality check on `2025–2026`.
 9. **GitHub Push:** Committed Task 7 outputs (`5803433`) on top of `frozen` (`57137a3`), added remote `origin`, and pushed both `master` and tag `frozen` to `https://github.com/vishxcodes/trading-decision-system`.
 
@@ -77,7 +77,7 @@ TradingWeb/
 ├── PROJECT_GUIDE.md             # This detailed reference guide
 ├── README.md                    # Quick start commands (to be expanded in Task 8)
 ├── run.py                       # CLI runner (train+val by default; --final unlocks 2025+)
-├── app.py                       # Read-only 4-page Streamlit dashboard
+├── web/                         # React research terminal (offline JSON + local Inter font)
 ├── data/                        # 10 cached split/dividend-adjusted OHLCV CSVs (2016-01-01 to 2026-12-24)
 │   └── <TICKER>.csv
 ├── reports/                     # Generated CSVs, Plotly HTML charts, and summary.md
@@ -225,7 +225,7 @@ Implemented in `src/risk/rules.py` and `src/backtest/runner.py`. Each period (`t
 - **Benchmark (`src/report/benchmark.py`):** Equal rupee allocation across all 10 stocks (`Rs 1,00,000` each), whole shares bought at first open and sold at last close, with identical slippage and charges.
 - **Ablation (`src/report/analysis.py`):** Runs `ALL_5` baseline, then drops 1 factor at a time using `buy_threshold = ceil(0.6 × num_factors)` (`3` for 4 factors) and `exit_threshold <= 0`. Run on Train and Validation only.
 - **Sensitivity (`src/report/analysis.py`):** `buy_threshold ∈ {2, 3, 4} × stop_atr_multiple ∈ {1.5, 2.0, 2.5}` (9 combinations) on Train and Validation only. No tuning performed.
-- **Dashboard (`app.py`):** Pure read-only UI reading CSVs from `reports/` — zero trading logic inside. Pages: **Today**, **Backtest**, **Trades**, **Factors**. Every chart displays its exact period and `"Historical Simulation"`.
+- **Dashboard (`web/`):** Offline React research terminal reading exported JSON from `web/public/data/` — zero trading logic inside. Pages: **Overview**, **Signals**, **Stock detail**, **Trades**, **Factors**, **Risk & Method**. Every view labels the period and `"Historical simulation"`.
 
 ---
 
@@ -289,7 +289,7 @@ The permanent `10%` drawdown halt triggered on `2019-09-19` in Train, leaving **
 
 ## 11. Honest AI Log Summary (from `AI_LOG.md`)
 
-- **What AI generated:** Entire modular codebase, `config.yaml`, tests, Streamlit dashboard, data download/validation pipeline, evaluation reports, and documentation.
+- **What AI generated:** Entire modular codebase, `config.yaml`, tests, React research terminal, web JSON exporter, data download/validation pipeline, evaluation reports, and documentation.
 - **Real mistakes caught & fixed:**
   1. **Task 1 — Roadmap mismatch:** First draft followed an earlier brief (`2017` start, `matplotlib`, slightly different `config.yaml`). Replaced immediately to match finalized `ROADMAP.md` (`2016` start, `plotly`, exact schema), deleted old CSVs, and re-downloaded.
   2. **Task 1 — Missing dependencies / sandbox DNS:** `yfinance` and `plotly` weren't installed initially (causing `pytest` collection failure); installed `yfinance==1.9.0` and `plotly==7.3.0`. Download failed in offline sandbox and succeeded once granted network access.
@@ -329,11 +329,11 @@ The permanent `10%` drawdown halt triggered on `2019-09-19` in Train, leaving **
 
 From `/Users/vishesh/Desktop/TradingWeb`:
 ```bash
-# Run all 29 automated tests
+# Run all 30 automated tests
 python3 -m pytest -v
 
-# Launch the interactive 4-page dashboard
-streamlit run app.py
+# Launch the interactive React research terminal
+cd web && npm run dev
 
 # Check locked data quality (2016–2024)
 python3 -m src.data.validator
