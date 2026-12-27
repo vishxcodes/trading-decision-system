@@ -1,0 +1,39 @@
+tickers:
+  - RELIANCE.NS
+  - TCS.NS
+  - HDFCBANK.NS
+  - ICICIBANK.NS
+  - INFY.NS
+  - ITC.NS
+  - LT.NS
+  - SBIN.NS
+  - BHARTIARTL.NS
+  - HINDUNILVR.NS
+data:
+  start_date: "2016-01-01"
+  end_date: "2026-12-24"      # inclusive
+  auto_adjust: true
+periods:
+  train:      ["2018-01-01", "2022-12-31"]
+  validation: ["2023-01-01", "2024-12-31"]
+  test:       ["2025-01-01", "2026-12-24"]
+factors:
+  trend:      {fast: 50, slow: 200, weight: 1.0}
+  momentum:   {lookback: 126, skip: 21, threshold: 0.05, weight: 1.0}
+  volume:     {window: 20, threshold: 0.1, weight: 1.0}
+  volatility: {atr_window: 14, rank_window: 252, low_pct: 0.40, high_pct: 0.80, weight: 1.0}
+  session:    {window: 20, weight: 1.0}
+engine:
+  buy_threshold: 3
+  exit_threshold: 0
+risk:
+  capital: 1000000
+  risk_per_trade: 0.01
+  max_position_pct: 0.20
+  max_positions: 5
+  atr_stop_multiple: 2.0
+  monthly_target: 0.02
+  max_drawdown: 0.10
+costs:
+  charges_per_side: 0.0015
+  slippage_per_side: 0.0005
