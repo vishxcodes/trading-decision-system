@@ -55,6 +55,7 @@ def _synthetic_config(
             charges_per_side=charges,
             slippage_per_side=slippage,
         ),
+        evaluation=base.evaluation,
         data_dir=base.data_dir,
         reports_dir=base.reports_dir,
     )
@@ -337,6 +338,54 @@ def test_drawdown_halt_liquidates_next_open_and_halts() -> None:
     assert tr["exit_raw_price"] == pytest.approx(80.0)
     # BBB must never be entered after the halt.
     assert (res.trades["ticker"] != "BBB.NS").all()
+
+
+def test_disable_drawdown_halt_flag_allows_continuing_run() -> None:
+    cfg = _synthetic_config(
+        capital=100_000.0,
+        risk_per_trade=0.50,
+        max_position_pct=0.80,
+        monthly_target=0.50,
+        max_drawdown=0.10,
+        charges=0.0,
+        slippage=0.0,
+    )
+    dates = pd.to_datetime(
+        ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05"]
+    )
+    data = {
+        "AAA.NS": _make_bars(
+            dates,
+            opens=[100.0, 100.0, 80.0, 75.0, 90.0],
+            highs=[100.0, 100.0, 80.0, 75.0, 90.0],
+            lows=[100.0, 80.0, 75.0, 75.0, 90.0],
+            closes=[100.0, 80.0, 75.0, 75.0, 90.0],
+        ),
+        "BBB.NS": _make_bars(
+            dates,
+            opens=[50.0, 50.0, 50.0, 50.0, 50.0],
+            highs=[50.0, 50.0, 50.0, 50.0, 50.0],
+            lows=[50.0, 50.0, 50.0, 50.0, 50.0],
+            closes=[50.0, 50.0, 50.0, 50.0, 50.0],
+        ),
+    }
+    bundles = {
+        "AAA.NS": _make_bundle(dates, [1, 1, 1, 1, 1], atr=20.0),
+        "BBB.NS": _make_bundle(dates, [0, 1, 1, 1, 1], atr=2.0),
+    }
+    res = run_backtest(
+        data,
+        "2024-01-01",
+        "2024-01-05",
+        cfg,
+        period_name="no_halt_diag",
+        factor_bundles=bundles,
+        disable_drawdown_halt=True,
+    )
+    assert res.halted is False
+    assert res.halt_date is None
+    assert (res.trades["exit_label"] != "DRAWDOWN_HALT").all()
+    assert (res.trades["ticker"] == "BBB.NS").any()
 
 
 def test_target_and_drawdown_helpers() -> None:

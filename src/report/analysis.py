@@ -13,14 +13,10 @@ from src.engine.decision import get_factor_weights
 from src.factors.registry import FACTOR_NAMES
 from src.report.metrics import compute_metrics
 
-SENSITIVITY_BUY_THRESHOLDS: tuple[int, ...] = (2, 3, 4)
-SENSITIVITY_STOP_MULTIPLES: tuple[float, ...] = (1.5, 2.0, 2.5)
-ABLATION_THRESHOLD_FRACTION = 0.6
 
-
-def ablation_buy_threshold(num_factors: int) -> int:
-    """Scale buy threshold as ceil(0.6 * num_factors) per ROADMAP Section 9."""
-    return int(math.ceil(ABLATION_THRESHOLD_FRACTION * num_factors))
+def ablation_buy_threshold(num_factors: int, fraction: float) -> int:
+    """Scale buy threshold as ceil(fraction * num_factors) from config.yaml."""
+    return int(math.ceil(fraction * num_factors))
 
 
 def run_ablation(
@@ -30,17 +26,19 @@ def run_ablation(
     config: AppConfig,
     period_name: str,
     factor_bundles: dict[str, pd.DataFrame] | None = None,
+    disable_drawdown_halt: bool = False,
 ) -> pd.DataFrame:
     """Run baseline (all 5 factors) then remove one factor at a time."""
     full_weights = get_factor_weights(config.factors)
+    fraction = config.evaluation.ablation_threshold_fraction
 
     runs: list[tuple[str, dict[str, float], int]] = [
-        ("ALL_5", dict(full_weights), ablation_buy_threshold(len(FACTOR_NAMES)))
+        ("ALL_5", dict(full_weights), ablation_buy_threshold(len(FACTOR_NAMES), fraction))
     ]
     for dropped in FACTOR_NAMES:
         subset = {k: v for k, v in full_weights.items() if k != dropped}
         runs.append(
-            (f"WITHOUT_{dropped}", subset, ablation_buy_threshold(len(subset)))
+            (f"WITHOUT_{dropped}", subset, ablation_buy_threshold(len(subset), fraction))
         )
 
     rows: list[dict[str, Any]] = []
@@ -58,6 +56,7 @@ def run_ablation(
             active_weights=weights,
             buy_threshold=buy_thr,
             factor_bundles=factor_bundles,
+            disable_drawdown_halt=disable_drawdown_halt,
         )
         m = compute_metrics(
             equity_curve=res.equity_curve,
@@ -105,13 +104,24 @@ def run_sensitivity(
     config: AppConfig,
     period_name: str,
     factor_bundles: dict[str, pd.DataFrame] | None = None,
-    buy_thresholds: tuple[int, ...] = SENSITIVITY_BUY_THRESHOLDS,
-    stop_multipliers: tuple[float, ...] = SENSITIVITY_STOP_MULTIPLES,
+    buy_thresholds: tuple[int, ...] | None = None,
+    stop_multipliers: tuple[float, ...] | None = None,
 ) -> pd.DataFrame:
     """Evaluate buy_threshold x ATR stop multiple grid honestly (no tuning)."""
+    thresholds = (
+        config.evaluation.sensitivity_buy_thresholds
+        if buy_thresholds is None
+        else buy_thresholds
+    )
+    multipliers = (
+        config.evaluation.sensitivity_stop_multipliers
+        if stop_multipliers is None
+        else stop_multipliers
+    )
+
     rows: list[dict[str, Any]] = []
-    for buy_thr in buy_thresholds:
-        for stop_mult in stop_multipliers:
+    for buy_thr in thresholds:
+        for stop_mult in multipliers:
             res = run_backtest(
                 data=data,
                 period_start=period_start,

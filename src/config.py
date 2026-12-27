@@ -102,6 +102,13 @@ class CostsConfig:
 
 
 @dataclass(frozen=True)
+class EvaluationConfig:
+    ablation_threshold_fraction: float
+    sensitivity_buy_thresholds: tuple[int, ...]
+    sensitivity_stop_multipliers: tuple[float, ...]
+
+
+@dataclass(frozen=True)
 class AppConfig:
     tickers: tuple[str, ...]
     data: DataConfig
@@ -110,6 +117,7 @@ class AppConfig:
     engine: EngineConfig
     risk: RiskConfig
     costs: CostsConfig
+    evaluation: EvaluationConfig
     data_dir: Path
     reports_dir: Path
 
@@ -127,6 +135,7 @@ def _build_config(raw: dict[str, Any], base_dir: Path) -> AppConfig:
     e = raw["engine"]
     r = raw["risk"]
     c = raw["costs"]
+    ev = raw["evaluation"]
 
     return AppConfig(
         tickers=tuple(str(t) for t in raw["tickers"]),
@@ -185,6 +194,15 @@ def _build_config(raw: dict[str, Any], base_dir: Path) -> AppConfig:
         costs=CostsConfig(
             charges_per_side=float(c["charges_per_side"]),
             slippage_per_side=float(c["slippage_per_side"]),
+        ),
+        evaluation=EvaluationConfig(
+            ablation_threshold_fraction=float(ev["ablation_threshold_fraction"]),
+            sensitivity_buy_thresholds=tuple(
+                int(x) for x in ev["sensitivity_buy_thresholds"]
+            ),
+            sensitivity_stop_multipliers=tuple(
+                float(x) for x in ev["sensitivity_stop_multipliers"]
+            ),
         ),
         data_dir=base_dir / "data",
         reports_dir=base_dir / "reports",

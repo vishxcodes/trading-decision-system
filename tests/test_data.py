@@ -31,6 +31,9 @@ def test_config_matches_roadmap_schema() -> None:
     assert cfg.risk.capital == 1_000_000
     assert cfg.engine.buy_threshold == 3
     assert cfg.engine.exit_threshold == 0
+    assert cfg.evaluation.ablation_threshold_fraction == 0.6
+    assert cfg.evaluation.sensitivity_buy_thresholds == (2, 3, 4)
+    assert cfg.evaluation.sensitivity_stop_multipliers == (1.5, 2.0, 2.5)
 
 
 def test_exclusive_end_date_adds_one_day() -> None:

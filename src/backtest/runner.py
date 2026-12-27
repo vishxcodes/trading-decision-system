@@ -178,6 +178,7 @@ def run_backtest(
     buy_threshold: float | None = None,
     stop_multiple: float | None = None,
     factor_bundles: dict[str, pd.DataFrame] | None = None,
+    disable_drawdown_halt: bool = False,
 ) -> BacktestResult:
     """Run a self-contained daily simulation for [period_start, period_end]."""
     start_ts = pd.Timestamp(period_start)
@@ -436,10 +437,14 @@ def run_backtest(
         ):
             monthly_target_hit = True
 
-        if not halted and drawdown_limit_breached(
-            equity=equity,
-            peak_equity=peak_equity,
-            max_drawdown=config.risk.max_drawdown,
+        if (
+            not disable_drawdown_halt
+            and not halted
+            and drawdown_limit_breached(
+                equity=equity,
+                peak_equity=peak_equity,
+                max_drawdown=config.risk.max_drawdown,
+            )
         ):
             halted = True
             halt_date = date.strftime("%Y-%m-%d")

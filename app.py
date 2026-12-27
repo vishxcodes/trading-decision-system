@@ -69,6 +69,19 @@ def _render_today_page(unlocked: bool) -> None:
     lock_note = "Final dataset (test unlocked)" if unlocked else f"Test locked (max {LOCK_CUTOFF_STR})"
     st.caption(f"Signal date: **{snap_date}** | {lock_note} | Historical Simulation")
 
+    metrics_path = REPORTS_DIR / "metrics_summary.csv"
+    if metrics_path.exists():
+        metrics_df = _read_csv(str(metrics_path))
+        latest_run = "test" if unlocked else "validation"
+        latest_rows = metrics_df.loc[metrics_df["label"] == latest_run]
+        if not latest_rows.empty and bool(latest_rows.iloc[0]["halted"]):
+            halt_date = str(latest_rows.iloc[0]["halt_date"])
+            st.warning(
+                f"**{latest_run.title()} run is halted** (drawdown limit triggered on "
+                f"**{halt_date}**). These signals are shown for inspection only — "
+                "**signals would not be traded**."
+            )
+
     buy_count = int((snap["action"] == "BUY").sum())
     stay_count = int((snap["action"] == "STAY OUT").sum())
     c1, c2, c3 = st.columns(3)

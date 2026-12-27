@@ -37,3 +37,7 @@ risk:
 costs:
   charges_per_side: 0.0015
   slippage_per_side: 0.0005
+evaluation:
+  ablation_threshold_fraction: 0.6
+  sensitivity_buy_thresholds: [2, 3, 4]
+  sensitivity_stop_multipliers: [1.5, 2.0, 2.5]

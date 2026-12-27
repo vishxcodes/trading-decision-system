@@ -12,9 +12,11 @@ from src.report.metrics import compute_metrics, compute_monthly_returns
 
 
 def test_ablation_buy_threshold_formula() -> None:
-    assert ablation_buy_threshold(5) == 3
-    assert ablation_buy_threshold(4) == 3
-    assert ablation_buy_threshold(3) == 2
+    cfg = load_config()
+    frac = cfg.evaluation.ablation_threshold_fraction
+    assert ablation_buy_threshold(5, frac) == 3
+    assert ablation_buy_threshold(4, frac) == 3
+    assert ablation_buy_threshold(3, frac) == 2
 
 
 def test_compute_metrics_and_monthly_returns_on_synthetic_data() -> None:
@@ -87,6 +89,7 @@ def test_benchmark_buys_first_open_and_sells_last_close_with_costs() -> None:
             max_drawdown=0.10,
         ),
         costs=CostsConfig(charges_per_side=0.0015, slippage_per_side=0.0005),
+        evaluation=base.evaluation,
         data_dir=base.data_dir,
         reports_dir=base.reports_dir,
     )

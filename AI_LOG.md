@@ -80,4 +80,25 @@ No entries are invented.
   - `validation` (`2023-01-02` to `2024-12-31`): `+6.44%` (Sharpe `0.35`, Max DD `-11.16%`, 76 trades, Win Rate `38.16%`, PF `1.21`, costs `Rs 63,425.69`, halted `2024-11-04`) vs benchmark `+37.71%` (`-9.16%` DD).
   - `test` (`2025-01-01` to `2026-12-24`): `-2.72%` (Sharpe `-0.16`, Max DD `-10.35%`, 41 trades, Win Rate `29.27%`, PF `0.85`, costs `Rs 31,929.38`, halted `2026-09-08`) vs benchmark `+0.47%` (`-19.50%` DD).
   - Note: Test costs (`Rs 31,929.38`, `3.19%` of capital) exceeded the entire net loss (`-2.72%`), and the drawdown halt cut max DD nearly in half vs benchmark (`-10.35%` vs `-19.50%`).
-- **User changes / rejections:** *(Pending user review of Task 7.)*
+- **User changes / rejections:** Approved pushing frozen state (`57137a3`, tag `frozen`) and Task 7 results (`5803433`) to GitHub (`https://github.com/vishxcodes/trading-decision-system`). Requested post-test no-halt diagnostic, dashboard halt warning, config-driven evaluation grid, `PROJECT_GUIDE.md` max-hold fix, and Task 8 submission without changing strategy parameters, trading rules, or official results.
+
+---
+
+## Task 8 — Submission & Post-Test Diagnostic
+- **AI generated:**
+  - Added optional `disable_drawdown_halt: bool = False` flag in `src/backtest/runner.py` and `src/report/analysis.py` (default `False`; official behavior unchanged).
+  - Created `src/report/diagnostic.py` (`python3 -m src.report.diagnostic`) running leave-one-out ablation with drawdown halt disabled on **train and validation only** (`final=False`), saved separately as `reports/diagnostic_ablation_no_halt_{train,validation}.csv` with `diagnostic="post-test diagnostic"`.
+  - Moved `ablation_threshold_fraction`, `sensitivity_buy_thresholds`, and `sensitivity_stop_multipliers` into `evaluation:` in `config.yaml` and `EvaluationConfig` in `src/config.py` (identical values `0.6`, `[2, 3, 4]`, `[1.5, 2.0, 2.5]`).
+  - Added a warning banner on the dashboard `Today` page (`app.py`) when the latest run is halted, stating **"signals would not be traded."**
+  - Fixed the max-holding-period snippet in `PROJECT_GUIDE.md` (defining `max_hold_days` in config and checking inside the signal loop with `pending_exits[ticker] = "Max holding period"; continue`).
+  - Created/updated submission deliverables: `README.md`, `reports/BACKTEST.md`, `ONE_PAGE.md`, and `DEMO_SCRIPT.md`.
+  - Added tests for `evaluation` config loading, `disable_drawdown_halt=True`, and the `Today` page halt warning.
+- **Mistakes / issues found:**
+  - Initial `DEMO_SCRIPT.md` said `29 passing tests` instead of `31`; updated immediately.
+  - First clean-folder test in `/tmp/trading_clean_check` (before running `python3 run.py`) caught that `test_today_page_warns_when_latest_run_is_halted` failed when `reports/metrics_summary.csv` did not exist yet; added `pytest.skip` guard so a clean checkout passes before and after `python3 run.py`.
+  - Clean-folder test used the existing Python environment (fresh `pip install` into a brand-new venv was not run inside the offline sandbox).
+- **Verification:**
+  - SHA-256 hashes of all 12 official `reports/*.csv` files matched identically before and after all edits (`ALL OFFICIAL FILES UNCHANGED: True`).
+  - Workspace `python3 -m pytest -v`: `31 passed in 2.04s`.
+  - Clean-folder `/tmp/trading_clean_check`: `30 passed, 1 skipped` before `run.py`, `31 passed` after `run.py`, and exact `cmp` match on `ablation_{train,validation}.csv`, `sensitivity_{train,validation}.csv`, and `equity_{train,validation}.csv`.
+- **User changes / rejections:** *(Pending user review of diff and Task 8 submission.)*

@@ -234,4 +234,4 @@ If running late, cut in this order: sensitivity, dashboard Factors page, extra c
 - [x] Task 5: Evaluation
 - [x] Task 6: Dashboard
 - [x] Task 7: Final test
-- [ ] Task 8: Submission
+- [x] Task 8: Submission
