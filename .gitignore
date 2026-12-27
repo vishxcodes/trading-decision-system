@@ -7,3 +7,4 @@ venv/
 reports/*.html
 web/node_modules/
 web/dist/
+*.tsbuildinfo
